@@ -4,7 +4,7 @@ Robust evaluation suite + implementation helpers for **Python scripts** that upl
 
 ## Quick start for AI agents
 
-**Give the agent this link and tell it to follow `INTEGRATION.md`:**
+**Give the agent this link and tell it to follow `INTEGRATION.md` (and read `CONFLICTS.md`):**
 
 https://github.com/cuthbertnogood/icloud-upload-eval
 
@@ -39,6 +39,7 @@ An **eval** is a set of pytest cases that a coding agent must make pass **withou
 | `uploader.py` | Ready-to-use implementation (`upload_to_icloud` + conflict tools) |
 | `test_icloud_uploader.py` | The actual eval (pytest) — do not modify assertions |
 | `INTEGRATION.md` | Step-by-step guide for an AI agent to integrate everything |
+| `CONFLICTS.md` | Detailed research on iCloud conflict patterns, risks, and recommendations |
 | `cursor-prompt-python.md` | Ready-to-paste prompt for Cursor Composer |
 | `example_uploader.py` | Minimal skeleton (superseded by `uploader.py`) |
 | `problematic-files.md` | Real-world failing filename examples |
@@ -64,6 +65,8 @@ python uploader.py resolve --strategy newest
 # Actually apply
 python uploader.py resolve --strategy newest --apply
 ```
+
+See `CONFLICTS.md` for the full background.
 
 ## Typical macOS destination
 
