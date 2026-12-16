@@ -64,6 +64,8 @@ You are integrating a reliable iCloud Drive upload helper into an existing Pytho
 
    Recommended default strategy: `"newest"` (keep the file with the later modification time).
 
+   **Read `CONFLICTS.md` for the full research background before choosing a strategy.**
+
 5. **Destination path**
 
    Default is:
@@ -102,17 +104,9 @@ You are integrating a reliable iCloud Drive upload helper into an existing Pytho
 
 ---
 
-## Research notes (iCloud conflicts on macOS)
+## Research notes
 
-- Official Apple behavior: when document versions conflict, a dialog appears in supporting apps. Multiple kept versions get numbered names (`filename 2`, `filename 3`).
-- At the filesystem level (scripts, non-document apps), iCloud commonly creates files named like:
-  `original (conflicted copy from DeviceName on YYYY-MM-DD HH.MM.SS).ext`
-- Some conflicts are resolved silently by iCloud; this can lead to data loss if not monitored.
-- Recommended practice for automation: scan for conflict markers, compare mtime, keep the newer file, and log everything.
-
-Sources:
-- Apple Support: "If document versions conflict in iCloud Drive on Mac"
-- Observations from real macOS systems (Sonoma / Sequoia / later)
+Full research on conflict patterns, risks, official Apple behavior, and recommended practices is in **`CONFLICTS.md`**. Read it.
 
 ---
 
@@ -123,3 +117,4 @@ Tell the user:
 - How to run the tests
 - How to enable automatic conflict resolution (or that it is dry-run by default)
 - Any project-specific destination path you configured
+- That you have read `CONFLICTS.md`
