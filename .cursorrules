@@ -1,0 +1,12 @@
+# Cursor Rules for iCloud Upload Eval
+
+When working on this project:
+
+- Treat `ICloudUploaderTests.swift` as an unbreakable eval. Never modify the tests to make them pass.
+- Always implement filename sanitization for characters known to break iCloud (`&`, `%`, accents, `;`, etc.).
+- Handle package files (directories with extensions like .pages, .key) by zipping or serializing them.
+- Use proper file coordination and error handling.
+- Prefer explicit, defensive code over clever shortcuts.
+- After generating code, mentally walk through every test case.
+
+The goal is code that works for **any** real-world file the user might try to upload to iCloud.
