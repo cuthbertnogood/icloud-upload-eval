@@ -1,6 +1,14 @@
 # iCloud Upload Eval Suite (Python / macOS)
 
-Robust evaluation suite for **Python scripts** that upload files to iCloud Drive on macOS.
+Robust evaluation suite + implementation helpers for **Python scripts** that upload files to iCloud Drive on macOS.
+
+## Quick start for AI agents
+
+**Give the agent this link and tell it to follow `INTEGRATION.md`:**
+
+https://github.com/cuthbertnogood/icloud-upload-eval
+
+The integration guide is written so an agent can copy the code, wire the tests, and add conflict handling without further instructions.
 
 ## Problem
 
@@ -9,10 +17,11 @@ AI-generated Python code often fails on real-world files when copying into iClou
 - Package/bundle directories (`.pages`, `.key`, `.numbers`)
 - Empty and large files
 - Missing error handling
+- Silent iCloud sync conflicts ("conflicted copy" files)
 
 ## What is an Eval here
 
-An **eval** is a set of pytest cases that a coding agent (Cursor Composer / Claude / Codex) must make pass **without modifying the tests**.
+An **eval** is a set of pytest cases that a coding agent must make pass **without modifying the tests**.
 
 ### Core Requirements
 
@@ -21,19 +30,18 @@ An **eval** is a set of pytest cases that a coding agent (Cursor Composer / Clau
 3. Works for empty files and multi-megabyte files.
 4. Raises a clear exception if the source file does not exist.
 5. Places the file into the user's iCloud Drive folder (or a configurable destination) so the system can sync it.
-
-## How to Use in Cursor
-
-1. Put the prompt from `cursor-prompt-python.md` into Composer.
-2. Ask it to implement `upload_to_icloud` so that all tests in `test_icloud_uploader.py` pass.
-3. Explicitly say: **Do not modify the test file.**
+6. Detects and can resolve "conflicted copy" files created by iCloud.
 
 ## Files
 
-- `test_icloud_uploader.py` — the actual eval (pytest)
-- `cursor-prompt-python.md` — ready-to-paste prompt
-- `problematic-files.md` — real-world failing examples
-- `example_uploader.py` — skeleton
+| File | Purpose |
+|------|---------|
+| `uploader.py` | Ready-to-use implementation (`upload_to_icloud` + conflict tools) |
+| `test_icloud_uploader.py` | The actual eval (pytest) — do not modify assertions |
+| `INTEGRATION.md` | Step-by-step guide for an AI agent to integrate everything |
+| `cursor-prompt-python.md` | Ready-to-paste prompt for Cursor Composer |
+| `example_uploader.py` | Minimal skeleton (superseded by `uploader.py`) |
+| `problematic-files.md` | Real-world failing filename examples |
 
 ## Running the Eval
 
@@ -42,15 +50,26 @@ pip install pytest
 pytest test_icloud_uploader.py -v
 ```
 
-(The tests will fail until you implement `upload_to_icloud`.)
+(The tests will fail until `upload_to_icloud` is implemented / imported correctly.)
+
+## Conflict handling
+
+```bash
+# Scan for conflicted copies
+python uploader.py scan
+
+# Dry-run resolution (recommended first)
+python uploader.py resolve --strategy newest
+
+# Actually apply
+python uploader.py resolve --strategy newest --apply
+```
 
 ## Typical macOS destination
 
 ```python
 ICLOUD_DRIVE = Path.home() / "Library/Mobile Documents/com~apple~CloudDocs"
 ```
-
-You can also use a specific container if your script has one.
 
 ---
 
