@@ -14,7 +14,8 @@ You are integrating a reliable iCloud Drive upload helper into an existing Pytho
 
 1. Make file uploads to iCloud Drive robust (special characters, packages, errors).
 2. Add detection and safe resolution of iCloud sync conflicts ("conflicted copy" files).
-3. Keep the existing pytest eval (`test_icloud_uploader.py`) as the acceptance criterion. **Do not modify the test file.**
+3. Optionally set up the modern `icloud-tools` CLI for status / download / pin / evict automation.
+4. Keep the existing pytest eval (`test_icloud_uploader.py`) as the acceptance criterion. **Do not modify the test file.**
 
 ### Step-by-step
 
@@ -66,7 +67,29 @@ You are integrating a reliable iCloud Drive upload helper into an existing Pytho
 
    **Read `CONFLICTS.md` for the full research background before choosing a strategy.**
 
-5. **Destination path**
+5. **Set up icloud-tools for ongoing automation (recommended)**
+
+   Follow the full guide in **`ICLOUD_TOOLS.md`**.
+
+   Minimal steps:
+
+   ```bash
+   brew tap icanhasjonas/tap
+   brew install icloud-tools
+   # if name conflict: brew unlink icloudpd && brew install icloud-tools
+   ```
+
+   Then add helper scripts or launchd jobs as shown in `ICLOUD_TOOLS.md` (download before backup, pin important folders, evict old ones, status checks).
+
+   Typical post-upload flow:
+   ```bash
+   # after Python uploader.py has copied files in
+   icloud status -r "$HOME/Library/Mobile Documents/com~apple~CloudDocs"
+   # or force materialize if needed
+   icloud download -r -j 4 /path/to/just/uploaded/folder
+   ```
+
+6. **Destination path**
 
    Default is:
 
@@ -76,11 +99,11 @@ You are integrating a reliable iCloud Drive upload helper into an existing Pytho
 
    If the project uses a specific iCloud container or subdirectory, pass it as `destination_dir=`.
 
-6. **Package files**
+7. **Package files**
 
    Directories ending in `.pages`, `.key`, `.numbers`, etc. are treated as packages and copied with `shutil.copytree`. This is already handled.
 
-7. **Optional: CLI for manual cleanup**
+8. **Optional: CLI for manual cleanup**
 
    ```bash
    python uploader.py scan --dir "$HOME/Library/Mobile Documents/com~apple~CloudDocs"
@@ -95,18 +118,21 @@ You are integrating a reliable iCloud Drive upload helper into an existing Pytho
 - Package directories are uploaded correctly.
 - Non-existent sources raise `FileNotFoundError`.
 - Conflict scanning finds files containing "conflicted copy".
+- (Optional but recommended) `icloud` CLI is installed and basic status/download works.
 
 ### What not to do
 
 - Do not modify `test_icloud_uploader.py` assertions.
 - Do not silently delete user data. Always support dry-run first.
 - Do not assume PyObjC is available; the filesystem approach is sufficient for most scripts.
+- Do not force-evict pinned or important files without confirmation.
 
 ---
 
 ## Research notes
 
-Full research on conflict patterns, risks, official Apple behavior, and recommended practices is in **`CONFLICTS.md`**. Read it.
+- Full research on conflict patterns, risks, official Apple behavior, and recommended practices is in **`CONFLICTS.md`**.
+- Full guide to the modern `icloud` CLI is in **`ICLOUD_TOOLS.md`**.
 
 ---
 
@@ -116,5 +142,6 @@ Tell the user:
 - Where you placed `uploader.py`
 - How to run the tests
 - How to enable automatic conflict resolution (or that it is dry-run by default)
+- Whether you installed `icloud-tools` and any launchd/scripts you added
 - Any project-specific destination path you configured
-- That you have read `CONFLICTS.md`
+- That you have read `CONFLICTS.md` and `ICLOUD_TOOLS.md`
